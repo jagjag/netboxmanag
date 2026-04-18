@@ -1,0 +1,122 @@
+Metadata-Version: 2.4
+Name: netboxmanager
+Version: 0.1.0
+Summary: Sync SmartX virtual machines and clusters to NetBox
+Author: NetboxManager Team
+License: MIT
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: System Administrators
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: click>=8.1
+Requires-Dist: httpx>=0.27
+Requires-Dist: pydantic>=2.0
+Requires-Dist: pydantic-settings>=2.0
+Requires-Dist: rich>=13.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: respx>=0.21; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"
+
+# NetboxManager
+
+Sync SmartX CloudTower virtual machines and clusters to NetBox.
+
+## Features
+
+- **Clusters**: Sync SmartX clusters to NetBox `Cluster` objects with `ClusterType` and `ClusterGroup`.
+- **Virtual Machines**: Sync VM name, status, vCPU, memory, disk, and metadata.
+- **Interfaces**: Sync VM NICs as NetBox `VMInterface` objects.
+- **Disks**: Sync VM disks as NetBox `VirtualDisk` objects.
+- **Idempotent**: Uses `custom_fields.smartx_id` to match records; safe to re-run.
+- **Dry Run**: Preview changes before applying.
+- **Cleanup**: Optionally remove NetBox objects that no longer exist in SmartX.
+
+## Installation
+
+```bash
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# Install package
+pip install -e .
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill in your credentials:
+
+```dotenv
+SMARTX_URL=http://192.168.1.100
+SMARTX_USERNAME=admin
+SMARTX_PASSWORD=changeme
+
+NETBOX_URL=https://netbox.example.com
+NETBOX_TOKEN=your-netbox-api-token-here
+NETBOX_VERIFY_SSL=true
+```
+
+## Usage
+
+```bash
+# Validate connectivity
+netboxmanager validate-config
+
+# Run sync
+netboxmanager sync
+
+# Dry run (preview only)
+netboxmanager sync --dry-run
+
+# Sync with cleanup of orphaned objects
+netboxmanager sync --cleanup
+
+# Use custom config file
+netboxmanager --config /path/to/.env sync
+
+# Verbose logging
+netboxmanager -v sync
+```
+
+## Field Mapping
+
+| SmartX                        | NetBox                              |
+|------------------------------|-------------------------------------|
+| Cluster `name`               | Cluster `name`                      |
+| Cluster `id`                 | Cluster `custom_fields.smartx_id`   |
+| Cluster `datacenter.name`    | ClusterGroup `name`                 |
+| VM `name`                    | VirtualMachine `name`               |
+| VM `id`                      | VirtualMachine `custom_fields.smartx_id` |
+| VM `status`                  | VirtualMachine `status`             |
+| VM `vcpu`                    | VirtualMachine `vcpus`              |
+| VM `memory` (bytes)          | VirtualMachine `memory` (MB)        |
+| VM `disks` total size        | VirtualMachine `disk` (MB)          |
+| VM `cpu_cores/sockets`       | VirtualMachine `description`        |
+| VM `ha`                      | `custom_fields.ha_enabled`          |
+| VM `firmware`                | `custom_fields.firmware`            |
+| VM NICs                      | VMInterface                         |
+| VM Disks                     | VirtualDisk                         |
+
+## Requirements
+
+- Python 3.11+
+- NetBox 3.6+ (REST API)
+- SmartX CloudTower with API access
+
+## Development
+
+```bash
+# Install dev dependencies
+pip install -e ".[dev]"
+
+# Run linter
+ruff check src
+
+# Run tests
+pytest
+```
