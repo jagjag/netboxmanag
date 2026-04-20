@@ -1,2 +1,2 @@
 [console_scripts]
-netboxmanager = netboxmanager.cli:main
+nbmgr = netboxmanager.cli:main

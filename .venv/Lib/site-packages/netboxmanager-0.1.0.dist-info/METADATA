@@ -22,9 +22,9 @@ Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
 Requires-Dist: respx>=0.21; extra == "dev"
 Requires-Dist: ruff>=0.4; extra == "dev"
 
-# NetboxManager
+# nbmgr — NetBox Manager
 
-Sync SmartX CloudTower virtual machines and clusters to NetBox.
+CLI tool for managing NetBox resources. Currently supports virtualization sync from SmartX CloudTower.
 
 ## Features
 
@@ -35,6 +35,20 @@ Sync SmartX CloudTower virtual machines and clusters to NetBox.
 - **Idempotent**: Uses `custom_fields.smartx_id` to match records; safe to re-run.
 - **Dry Run**: Preview changes before applying.
 - **Cleanup**: Optionally remove NetBox objects that no longer exist in SmartX.
+
+## Prerequisites
+
+Before running the sync, create the following **Custom Fields** in NetBox under *Customization > Custom Fields*:
+
+| Name          | Type    | Content Types                          | Required |
+|---------------|---------|----------------------------------------|----------|
+| `smartx_id`   | Text    | Cluster, Virtual Machine               | No       |
+| `ha_enabled`  | Boolean | Virtual Machine                        | No       |
+| `firmware`    | Text    | Virtual Machine                        | No       |
+| `cpu_cores`   | Integer | Virtual Machine                        | No       |
+| `cpu_sockets` | Integer | Virtual Machine                        | No       |
+
+These fields are used to store SmartX metadata and ensure idempotent sync.
 
 ## Installation
 

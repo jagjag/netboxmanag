@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import sys
-from pathlib import Path
 
 import click
 from rich.console import Console
@@ -45,9 +44,8 @@ def print_settings(settings: Settings) -> None:
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose logging")
 @click.pass_context
 def cli(ctx: click.Context, config_file: str | None, verbose: bool) -> None:
-    """NetboxManager - Sync SmartX VMs and clusters to NetBox."""
+    """nbmgr - NetBox resource manager."""
     setup_logging(verbose)
-    # Load settings; if config_file provided, pydantic will read it via env_file
     kwargs: dict = {}
     if config_file:
         kwargs["_env_file"] = config_file
@@ -60,12 +58,17 @@ def cli(ctx: click.Context, config_file: str | None, verbose: bool) -> None:
     ctx.obj["settings"] = settings
 
 
-@cli.command()
+@cli.group()
+def vz() -> None:
+    """Virtualization commands."""
+
+
+@vz.command()
 @click.option("--dry-run", is_flag=True, help="Preview changes without applying")
 @click.option("--cleanup", is_flag=True, help="Delete orphaned NetBox objects")
 @click.pass_context
 def sync(ctx: click.Context, dry_run: bool, cleanup: bool) -> None:
-    """Run synchronization from SmartX to NetBox."""
+    """Run virtualization synchronization from SmartX to NetBox."""
     settings: Settings = ctx.obj["settings"]
     try:
         settings.validate()
@@ -91,10 +94,10 @@ def sync(ctx: click.Context, dry_run: bool, cleanup: bool) -> None:
     console.print("[green]Sync completed successfully[/green]")
 
 
-@cli.command()
+@vz.command()
 @click.pass_context
 def validate_config(ctx: click.Context) -> None:
-    """Validate configuration and test API connectivity."""
+    """Validate virtualization configuration and test API connectivity."""
     settings: Settings = ctx.obj["settings"]
     try:
         settings.validate()
@@ -139,7 +142,7 @@ def validate_config(ctx: click.Context) -> None:
     if ok:
         console.print("[bold green]All connectivity checks passed[/bold green]")
     else:
-        raise click.Exit(1)
+        sys.exit(1)
 
 
 def main() -> None:

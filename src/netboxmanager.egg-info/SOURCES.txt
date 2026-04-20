@@ -13,3 +13,5 @@ src/netboxmanager.egg-info/dependency_links.txt
 src/netboxmanager.egg-info/entry_points.txt
 src/netboxmanager.egg-info/requires.txt
 src/netboxmanager.egg-info/top_level.txt
+tests/test_models.py
+tests/test_smartx_client.py

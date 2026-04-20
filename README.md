@@ -1,6 +1,6 @@
-# NetboxManager
+# nbmgr — NetBox Manager
 
-Sync SmartX CloudTower virtual machines and clusters to NetBox.
+CLI tool for managing NetBox resources. Currently supports virtualization sync from SmartX CloudTower.
 
 ## Features
 

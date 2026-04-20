@@ -5,10 +5,10 @@
 
 ## 项目概览
 
-- **项目名称：** NetboxManager（`netboxmanager`）
-- **用途：** 将 SmartX CloudTower 的集群和虚拟机同步到 NetBox
+- **项目名称：** nbmgr（`netboxmanager`）
+- **用途：** 将 SmartX CloudTower 的集群和虚拟机同步到 NetBox（虚拟化模块）
 - **技术栈：** Python 3.11+, Click, httpx, pydantic-settings, rich
-- **入口命令：** `netboxmanager`
+- **入口命令：** `nbmgr`
 
 ## 构建与运行
 
